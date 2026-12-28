@@ -196,6 +196,7 @@ static void in_ready_cb(const struct device *dev) {
     k_sem_give(&control_tx_sem);
 }
 
+#if IS_ENABLED(CONFIG_ENABLE_HID_INT_OUT_EP)
 static void out_ready_cb(const struct device *dev) {
     uint8_t rx_buf[REPORT_SIZE];
     size_t read_bytes = 0;
@@ -204,6 +205,7 @@ static void out_ready_cb(const struct device *dev) {
         handle_command(rx_buf, read_bytes);
     }
 }
+#endif
 
 static int set_report_cb(const struct device *dev, struct usb_setup_packet *setup, int32_t *len,
                          uint8_t **data) {
@@ -223,7 +225,9 @@ static int set_report_cb(const struct device *dev, struct usb_setup_packet *setu
 
 static const struct hid_ops control_hid_ops = {
     .int_in_ready = in_ready_cb,
+#if IS_ENABLED(CONFIG_ENABLE_HID_INT_OUT_EP)
     .int_out_ready = out_ready_cb,
+#endif
     .set_report = set_report_cb,
 };
 
