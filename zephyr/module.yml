@@ -1,0 +1,4 @@
+name: zmk-control-hid
+build:
+  cmake: .
+  kconfig: Kconfig

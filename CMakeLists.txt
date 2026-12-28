@@ -1,0 +1,1 @@
+zephyr_library_sources_ifdef(CONFIG_ZMK_CONTROL_HID src/control_hid.c)
