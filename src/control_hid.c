@@ -15,7 +15,6 @@
 #include <zephyr/sys/reboot.h>
 #include <zephyr/usb/usb_device.h>
 #include <zephyr/usb/class/usb_hid.h>
-#include <dt-bindings/zmk/reset.h>
 
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
 #include <zephyr/retention/bootmode.h>
@@ -36,6 +35,7 @@ BUILD_ASSERT(CONFIG_ZMK_CONTROL_HID_REPORT_SIZE <= CONFIG_HID_INTERRUPT_EP_MPS,
 #define HID_REPORT_TYPE_OUTPUT 0x0200
 
 #define CONTROL_PROTO_VERSION 0x01
+#define DFU_MAGIC_UF2_RESET 0x57
 
 enum control_cmd {
     CMD_GET_INFO = 0x01,
@@ -115,8 +115,8 @@ static void dfu_reboot_handler(struct k_work *work) {
     bootmode_set(BOOT_MODE_TYPE_BOOTLOADER);
     sys_reboot(SYS_REBOOT_WARM);
 #else
-    /* RST_UF2 (0x57) enables both UF2 MSC and CDC Serial DFU on Adafruit nRF52 Bootloader */
-    sys_reboot(RST_UF2);
+    /* DFU_MAGIC_UF2_RESET (0x57) enables both UF2 MSC and CDC Serial DFU on Adafruit nRF52 Bootloader */
+    sys_reboot(DFU_MAGIC_UF2_RESET);
 #endif
 }
 

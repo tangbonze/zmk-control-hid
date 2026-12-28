@@ -5,7 +5,7 @@ config ZMK_CONTROL_HID_VARIANT
 menuconfig ZMK_CONTROL_HID
     bool "USB Raw HID Device Identity & Bootloader Control"
     depends on ZMK_USB && (!ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL)
-    default y
+    default n
     help
       Expose a lightweight Vendor Raw HID interface (Usage Page 0xFF69) for
       browser WebHID model/branch/variant detection and software DFU reboot,
