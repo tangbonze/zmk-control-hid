@@ -2,9 +2,10 @@
  * Copyright (c) 2026 KeebNERD Hub Contributors
  * SPDX-License-Identifier: MIT
  *
- * Custom ZMK OLED status screen (128x32 SSD1306) that always renders the true
- * active BLE profile index from zmk_ble_active_profile_index(), both when
- * disconnected/advertising and when USB is attached.
+ * Custom ZMK OLED status screen (128x32 SSD1306) matching ZMK's official
+ * built-in layout, fonts, and symbols, while always reading the active BLE
+ * profile index from zmk_ble_active_profile_index() so switching BT profiles
+ * updates the display immediately even when disconnected or unbonded.
  */
 
 #include <stdio.h>
@@ -100,21 +101,20 @@ static void render_oled_output_label(struct oled_output_state state) {
 #endif
 
     switch (transport) {
+    case ZMK_TRANSPORT_NONE:
+        snprintf(text, sizeof(text), LV_SYMBOL_CLOSE);
+        break;
+
     case ZMK_TRANSPORT_USB:
-#if IS_ENABLED(CONFIG_ZMK_BLE)
         if (!connected) {
-            snprintf(text, sizeof(text), LV_SYMBOL_USB " " LV_SYMBOL_CLOSE " BT%d", profile_num);
-        } else if (state.active_profile_connected) {
-            snprintf(text, sizeof(text), LV_SYMBOL_USB " BT%d*", profile_num);
+            snprintf(text, sizeof(text), LV_SYMBOL_USB " " LV_SYMBOL_CLOSE);
         } else {
-            snprintf(text, sizeof(text), LV_SYMBOL_USB " BT%d", profile_num);
+            snprintf(text, sizeof(text), LV_SYMBOL_USB);
         }
-#else
-        snprintf(text, sizeof(text), connected ? LV_SYMBOL_USB : LV_SYMBOL_USB " " LV_SYMBOL_CLOSE);
-#endif
         break;
 
     case ZMK_TRANSPORT_BLE:
+#if IS_ENABLED(CONFIG_ZMK_BLE)
         if (state.active_profile_bonded) {
             if (state.active_profile_connected) {
                 snprintf(text, sizeof(text), LV_SYMBOL_WIFI " %d " LV_SYMBOL_OK, profile_num);
@@ -124,10 +124,13 @@ static void render_oled_output_label(struct oled_output_state state) {
         } else {
             snprintf(text, sizeof(text), LV_SYMBOL_WIFI " %d " LV_SYMBOL_SETTINGS, profile_num);
         }
+#else
+        snprintf(text, sizeof(text), LV_SYMBOL_CLOSE);
+#endif
         break;
 
     default:
-        snprintf(text, sizeof(text), LV_SYMBOL_CLOSE " BT%d", profile_num);
+        snprintf(text, sizeof(text), LV_SYMBOL_CLOSE);
         break;
     }
 
@@ -157,7 +160,6 @@ lv_obj_t *zmk_display_status_screen(void) {
 #endif
 
     output_label = lv_label_create(screen);
-    lv_obj_set_style_text_font(output_label, &lv_font_montserrat_16, LV_PART_MAIN);
     lv_obj_align(output_label, LV_ALIGN_TOP_LEFT, 0, 0);
     widget_oled_output_status_init();
 
