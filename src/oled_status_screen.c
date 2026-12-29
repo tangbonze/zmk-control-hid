@@ -101,9 +101,11 @@ static void render_oled_output_label(struct oled_output_state state) {
 #endif
 
     switch (transport) {
+#ifdef ZMK_ENDPOINT_NONE_COUNT
     case ZMK_TRANSPORT_NONE:
         snprintf(text, sizeof(text), LV_SYMBOL_CLOSE);
         break;
+#endif
 
     case ZMK_TRANSPORT_USB:
         if (!connected) {
