@@ -70,3 +70,25 @@ config ZMK_CONTROL_HID_INIT_PRIORITY
       registered before usb_enable().
 
 endif # ZMK_CONTROL_HID
+
+config ZMK_CONTROL_HID_OLED_STATUS_SCREEN
+    bool "Custom OLED status screen showing active BLE profile across USB and BLE"
+    depends on ZMK_DISPLAY && ZMK_DISPLAY_STATUS_SCREEN_CUSTOM && !SHIELD_NICE_VIEW && (!ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL)
+    default y
+    imply LV_USE_THEME_MONO if LV_Z_BITS_PER_PIXEL=1
+    imply ZMK_WIDGET_LAYER_STATUS
+    imply ZMK_WIDGET_BATTERY_STATUS
+    select LV_USE_LABEL
+    select LV_FONT_MONTSERRAT_16
+    select LV_FONT_MONTSERRAT_12
+    help
+      Provides a fixed zmk_display_status_screen() for OLED central halves that
+      renders zmk_ble_active_profile_index() directly even when disconnected or
+      connected via USB.
+
+if ZMK_CONTROL_HID_OLED_STATUS_SCREEN
+
+config LV_Z_MEM_POOL_SIZE
+    default 4096
+
+endif # ZMK_CONTROL_HID_OLED_STATUS_SCREEN
